@@ -791,6 +791,7 @@ impl ExifTool {
             // was: deleting a tag it did not have, writing the value already
             // there.
             let counts = match nv.value {
+                None if is_delete_all(nv) && file_type != Some(FileType::Png) => any_gone(&before_tags, &after_tags),
                 None => !png_group_deleted(nv, file_type, &before_tags).unwrap_or_else(|| request_applied(nv, &before_tags, &before_tags)),
                 Some(_) => request_changed(nv, &before_tags, &after_tags),
             };
@@ -945,6 +946,16 @@ fn is_all(tag: &str) -> bool {
     tag == "*" || tag.eq_ignore_ascii_case("all")
 }
 
+/// `all=`, of every group.
+fn is_delete_all(nv: &NewValue) -> bool {
+    nv.value.is_none() && is_all(&nv.tag) && nv.group.as_deref().is_none_or(|g| g.is_empty() || is_all(g))
+}
+
+/// Is a tag of `before` no longer in `after`?
+fn any_gone(before: &[ReadTag], after: &[ReadTag]) -> bool {
+    before.iter().any(|b| !after.iter().any(|a| a.tag.name == b.tag.name && a.tag.group.family1 == b.tag.group.family1))
+}
+
 /// Does `tag` belong to `group` (any family, case-insensitive)? `None`, `*`
 /// and `all` match every tag.
 fn in_group(tag: &Tag, group: Option<&str>) -> bool {
@@ -1059,7 +1070,9 @@ fn png_group_deleted(nv: &NewValue, file_type: Option<FileType>, tags: &[ReadTag
 ///
 /// - a deleted tag (or `Group:all`) must be absent afterwards, from where
 ///   the request reaches (an EXIF tag from its write group: `EXIF:Model=`
-///   leaves `IFD1:Model`);
+///   leaves `IFD1:Model`); `all` leaves what ExifTool cannot delete (the
+///   IFD0 of a TIFF, the XMPToolkit it writes in an XMP file): it is done
+///   when any tag is gone, or when there was none to delete;
 /// - a written tag must be present afterwards, either holding the requested
 ///   value or with a value it did not have before (a value ExifTool
 ///   formats differently, such as a GPS coordinate given in degrees).
@@ -1077,8 +1090,9 @@ fn request_applied(nv: &NewValue, before: &[ReadTag], after: &[ReadTag]) -> bool
     }
     match &nv.value {
         None => {
-            if all && group.is_none_or(is_all) {
-                return !after.iter().any(|t| matches!(t.tag.group.family0.as_str(), "EXIF" | "XMP" | "IPTC" | "MakerNotes"));
+            if is_delete_all(nv) {
+                let left = |t: &ReadTag| t.tag.name != "XMPToolkit" && matches!(t.tag.group.family0.as_str(), "EXIF" | "XMP" | "IPTC" | "MakerNotes");
+                return any_gone(before, after) || !after.iter().any(left);
             }
             // `QuickTime:all` is the metadata (ItemList, UserData, Keys), not
             // the movie structure the QuickTime group also names.

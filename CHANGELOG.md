@@ -8,12 +8,20 @@ All notable changes to `exiftool-rs` are documented here.
 
 - API: with `Options::keep_original`, `write_info` in place keeps the file as it was before its
   first write, as `FILE_original`, as the application does without `-overwrite_original`.
+- GUI only: a Clean button removes the metadata of the file, once confirmed: what `-all=` removes,
+  and the common tags it leaves in a TIFF. The orientation and the color space are kept, and the
+  original stays beside the file. What ExifTool warns about (a PDF's tags can be recovered) is
+  shown. Not for RAW files, which are developed with their metadata. In the 21 languages.
 
 ### Fixed
 
 - API, and the GUI's Save: the time `write_info` takes grows with the size of the file, no longer
   with its square (a JPEG of 40 MB: 0.1 s, 9 s before). The output for a file over 64 MB goes to
   the disk as ExifTool writes it, instead of being held in memory.
+- API: `write_info` in place with `all` deleted (ExifTool's `-all=`) no longer fails on EPS and XMP
+  files ("nothing to do"), nor leaves MP3, AIFF, FLAC, Ogg, Opus and MKV files as they were with
+  `Ok(0)`; and it counts the deletion in the formats whose metadata is not EXIF, IPTC or XMP (MOV,
+  GIF...).
 - GUI only: the file opened, or dropped on the window, is the one shown and edited. For one of a
   type the window did not know (JXL, 3FR, NRW, M4A, DOCX...), it was the first file of the folder,
   and the edits were saved in that one. A folder is gone through for all the pictures, videos and

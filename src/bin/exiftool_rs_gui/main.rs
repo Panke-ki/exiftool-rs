@@ -14,7 +14,8 @@
 //! Enter): Left / Right go through the files there too, Escape closes it.
 //!
 //! Edits not saved are never lost without asking (unsaved.rs), and saving
-//! keeps the original of the file beside it, as `FILE_original`.
+//! keeps the original of the file beside it, as `FILE_original`; so does
+//! removing its metadata (clean.rs).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -23,6 +24,8 @@
 #[global_allocator]
 static GLOBAL: rusty_alloc_api::RustyAlloc = rusty_alloc_api::RustyAlloc;
 
+#[cfg(feature = "gui")]
+mod clean;
 #[cfg(feature = "gui")]
 mod i18n;
 #[cfg(feature = "gui")]
@@ -175,7 +178,9 @@ struct App {
     editing: Option<EditState>,
     /// Asks about the edits not saved, before going where they would be lost
     leaving: Option<unsaved::Question>,
-    /// What had the focus before that question, to give it back
+    /// Asks before removing the metadata
+    cleaning: Option<clean::Confirmation>,
+    /// What had the focus before one of these questions, to give it back
     focus_back: Option<egui::Id>,
     /// Current language
     lang: String,
@@ -303,6 +308,7 @@ impl App {
             pending_edits: Vec::new(),
             editing: None,
             leaving: None,
+            cleaning: None,
             focus_back: None,
             lang,
             languages: i18n::AVAILABLE_LANGUAGES.to_vec(),
@@ -425,6 +431,7 @@ impl App {
         let path = self.files[self.current].clone();
         self.pending_edits.clear();
         self.editing = None;
+        self.cleaning = None;
 
         // Detect file type for writable tags
         let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
@@ -644,7 +651,7 @@ impl App {
     /// The keyboard shortcuts that are not a widget's own.
     fn shortcuts(&mut self, ctx: &egui::Context) {
         use egui::{Key, KeyboardShortcut, Modifiers};
-        let dialog_open = self.editing.is_some() || self.show_about || self.leaving.is_some();
+        let dialog_open = self.editing.is_some() || self.show_about || self.leaving.is_some() || self.cleaning.is_some();
         // (in the preview the arrows are the files', whatever has the focus)
         let preview_open = self.show_preview;
         let nothing_focused = preview_open || ctx.memory(|m| m.focused()).is_none();
@@ -756,6 +763,7 @@ impl App {
             {
                 self.save_edits();
             }
+            self.clean_button(ui);
 
             // the end of the bar, on the same row if it fits, else on a row
             // of its own
@@ -1502,6 +1510,7 @@ impl App {
         // (the question takes the place of the dialog of an edit it is about)
         if self.leaving.is_none() {
             self.edit_dialog(&ctx, &pal);
+            self.clean_dialog(&ctx);
         }
         self.about_dialog(&ctx, &pal);
         self.preview_dialog(&ctx, &pal);
@@ -1603,12 +1612,13 @@ mod tests {
         }
     }
 
+    const CLEAN_TEXT: &[&str] = &["clean", "tooltip_clean", "clean_raw", "clean_title", "clean_what", "clean_original", "cleaned", "clean_nothing"];
     const UPDATE_TEXT: &[&str] = &["update_checking", "update_none", "update_check_failed", "update_out", "update_install", "update_notes", "update_page", "update_downloading", "update_failed", "update_save_first", "update_now", "update_at_start"];
 
     #[test]
     fn every_language_of_the_selector_has_its_strings() {
         for (code, _) in i18n::AVAILABLE_LANGUAGES {
-            for key in ["open", "folder", "copy", "save", "about", "drop_start", "editable_hint", "read_only", "ok", "cancel", "date_format", "preview", "no_preview", "loading", "close", "leave_unsaved", "dont_save"].iter().chain(UPDATE_TEXT) {
+            for key in ["open", "folder", "copy", "save", "about", "drop_start", "editable_hint", "read_only", "ok", "cancel", "date_format", "preview", "no_preview", "loading", "close", "leave_unsaved", "dont_save"].iter().chain(CLEAN_TEXT).chain(UPDATE_TEXT) {
                 let text = i18n::ui_text(code, key);
                 assert!(!text.is_empty() && text != *key, "{code} {key}");
             }
@@ -2001,7 +2011,7 @@ mod tests {
         let mut texts: Vec<String> = [EDITABLE_MARK, MODIFIED_MARK, "…", "◀", "▶", "✔", "—", "🌐", "⚙", "🌞", "🌙"].iter().map(|s| s.to_string()).collect();
         for (code, name) in i18n::AVAILABLE_LANGUAGES {
             texts.push(name.to_string());
-            for key in ["open", "folder", "copy", "save", "about", "editable_legend", "theme", "theme_system", "theme_light", "theme_dark", "language", "prev_file", "next_file", "new_value", "welcome", "pending", "date_format", "preview", "no_preview", "loading", "close", "leave_unsaved", "dont_save"].iter().chain(UPDATE_TEXT) {
+            for key in ["open", "folder", "copy", "save", "about", "editable_legend", "theme", "theme_system", "theme_light", "theme_dark", "language", "prev_file", "next_file", "new_value", "welcome", "pending", "date_format", "preview", "no_preview", "loading", "close", "leave_unsaved", "dont_save"].iter().chain(CLEAN_TEXT).chain(UPDATE_TEXT) {
                 texts.push(i18n::ui_text(code, key).to_string());
             }
         }
@@ -2222,5 +2232,103 @@ mod tests {
         let commands = frame(&mut app, &ctx, egui::RawInput { events: vec![answer(&tree, "Don't save")], ..Default::default() });
         assert!(commands.contains(&egui::ViewportCommand::Close), "{commands:?}");
         assert!(closes(&mut app, &ctx));
+    }
+
+    /// What the panel shows of the file itself, not of its name, its dates
+    /// on the disk, or its picture's size.
+    fn metadata(app: &App) -> Vec<String> {
+        app.tags.iter().filter(|t| !matches!(t.group.family0.as_str(), "File" | "Composite" | "ExifTool")).map(|t| t.name.clone()).collect()
+    }
+
+    #[test]
+    fn the_metadata_is_removed_once_confirmed() {
+        let dir = two_files("gui_clean");
+        let original = std::fs::read(CANON).unwrap();
+        let mut app = App::new(Some(dir.to_string_lossy().into_owned()), Some("en".to_string()));
+        app.pending_edits = vec![("Orientation".into(), "Rotate 90 CW".into())];
+        assert!(app.save_edits());
+        std::fs::remove_file(dir.join("a.jpg_original")).unwrap();
+        let before = std::fs::read(dir.join("a.jpg")).unwrap();
+        let ctx = headless();
+        let button = |tree: &[Node]| click(tree.iter().rfind(|n| n.role == accesskit::Role::Button && n.label == "Clean").expect("Clean"));
+        let tree = run(&mut app, &ctx, Vec::new());
+        // cancelled: nothing changes
+        run(&mut app, &ctx, vec![button(&tree)]);
+        assert!(app.cleaning.is_some());
+        run(&mut app, &ctx, vec![key(egui::Key::Escape)]);
+        assert!(app.cleaning.is_none());
+        assert!(std::fs::read(dir.join("a.jpg")).unwrap() == before);
+        // confirmed, with Enter, as the button has the focus; an edit not
+        // saved is still to be
+        app.pending_edits = artist();
+        let tree = run(&mut app, &ctx, vec![button(&tree)]);
+        assert!(tree.iter().any(|n| n.value.contains("do not share a.jpg_original")));
+        run(&mut app, &ctx, vec![key(egui::Key::Enter)]);
+        assert!(app.cleaning.is_none());
+        assert!(app.status.starts_with("Metadata removed"), "{}", app.status);
+        assert_eq!(app.pending_edits, artist());
+        assert_eq!(shown(&app, "Orientation").map(|s| s.1), Some("Rotate 90 CW".into()));
+        for gone in ["Make", "Model", "DateTimeOriginal", "OwnerName", "SerialNumber"] {
+            assert_eq!(shown(&app, gone), None);
+        }
+        assert!(metadata(&app).len() < 8, "{:?}", metadata(&app));
+        assert_eq!(names(&dir), ["a.jpg", "a.jpg_original", "b.jpg"]);
+        assert!(std::fs::read(dir.join("a.jpg_original")).unwrap() == before);
+        assert!(std::fs::read(dir.join("b.jpg")).unwrap() == original);
+        // and again: nothing left to remove is no error
+        let cleaned = std::fs::read(dir.join("a.jpg")).unwrap();
+        assert!(app.clean_metadata(), "{}", app.status);
+        assert!(std::fs::read(dir.join("a.jpg")).unwrap() == cleaned);
+    }
+
+    #[test]
+    fn what_the_picture_needs_is_not_removed() {
+        let dir = two_files("gui_clean_types");
+        let mut app = App::new(None, Some("en".to_string()));
+        let mut clean = |name: &str| {
+            std::fs::copy(format!("tests/images/{name}"), dir.join(name)).unwrap();
+            app.open_file(&dir.join(name));
+            let profile = shown(&app, "ProfileDescription");
+            let done = app.clean_metadata();
+            assert_eq!(shown(&app, "ProfileDescription"), profile, "{name}");
+            (done, metadata(&app), app.status.clone())
+        };
+        // the color profile stays, with no warning that it was deleted
+        let (done, left, status) = clean("ExifTool.jpg");
+        assert!(done && left.iter().any(|t| t == "ProfileDescription") && !status.contains("ICC_Profile"), "{status}");
+        assert!(!left.iter().any(|t| t == "Artist" || t == "Make"), "{left:?}");
+        // -all= leaves a TIFF's IFD0: its common tags go too
+        let (done, left, status) = clean("ExifTool.tif");
+        assert!(done, "{status}");
+        for gone in ["ImageDescription", "Make", "Model", "Software", "Artist", "Copyright", "ModifyDate"] {
+            assert!(!left.iter().any(|t| t == gone), "{gone}: {left:?}");
+        }
+        assert!(left.iter().any(|t| t == "StripOffsets"));
+        // a PDF's can be recovered, which is said
+        let (done, _, status) = clean("PDF.pdf");
+        assert!(done && status.contains("may be recovered"), "{status}");
+        // a sound's titles, by the writers ExifTool lacks
+        let (done, left, status) = clean("MP3.mp3");
+        assert!(done && status.starts_with("Metadata removed") && !left.iter().any(|t| t == "Artist"), "{status}: {left:?}");
+        // a file left as it was is not said to be cleaned
+        let (_, _, status) = clean("QuickTime.heic");
+        assert!(status.starts_with("Nothing to remove"), "{status}");
+        assert!(!dir.join("QuickTime.heic_original").exists());
+        // nor one ExifTool does not write, whose reason is shown
+        let (done, _, status) = clean("RIFF.avi");
+        assert!(!done && status.contains("Can't write RIFF files"), "{status}");
+    }
+
+    #[test]
+    fn a_raw_file_is_not_cleaned() {
+        let mut app = App::new(None, Some("en".to_string()));
+        let ctx = headless();
+        for raw in ["CanonRaw.cr2", "CanonRaw.cr3", "CanonRaw.crw", "DNG.dng", "Nikon.nef", "SonyILCE9.arw", "Panasonic.rw2", "FujiFilm.raf", "Minolta.mrw", "Sigma.x3f", "PhaseOne.iiq"] {
+            app.open_file(&std::path::Path::new("tests/images").join(raw));
+            let tree = run(&mut app, &ctx, Vec::new());
+            let button = tree.iter().find(|n| n.role == accesskit::Role::Button && n.label == "Clean").expect("Clean");
+            run(&mut app, &ctx, vec![click(button)]);
+            assert!(app.cleaning.is_none(), "{raw}");
+        }
     }
 }

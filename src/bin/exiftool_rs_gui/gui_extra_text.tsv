@@ -649,3 +649,171 @@ ja	dont_save	保存しない
 ko	dont_save	저장 안 함
 zh	dont_save	不保存
 zh_tw	dont_save	不儲存
+en	clean	Clean
+fr	clean	Nettoyer
+de	clean	Bereinigen
+es	clean	Limpiar
+it	clean	Pulisci
+pt	clean	Limpar
+nl	clean	Opschonen
+pl	clean	Wyczyść
+cs	clean	Vyčistit
+sk	clean	Vyčistiť
+sv	clean	Rensa
+fi	clean	Puhdista
+ru	clean	Очистить
+tr	clean	Temizle
+ar	clean	تنظيف
+hi	clean	साफ़ करें
+bn	clean	পরিষ্কার করুন
+ja	clean	消去
+ko	clean	정리
+zh	clean	清除
+zh_tw	clean	清除
+en	tooltip_clean	Remove the metadata from the file
+fr	tooltip_clean	Supprimer les métadonnées du fichier
+de	tooltip_clean	Metadaten aus der Datei entfernen
+es	tooltip_clean	Eliminar los metadatos del archivo
+it	tooltip_clean	Rimuovere i metadati dal file
+pt	tooltip_clean	Remover os metadados do arquivo
+nl	tooltip_clean	Metadata uit het bestand verwijderen
+pl	tooltip_clean	Usuń metadane z pliku
+cs	tooltip_clean	Odstranit metadata ze souboru
+sk	tooltip_clean	Odstrániť metadáta zo súboru
+sv	tooltip_clean	Ta bort metadata från filen
+fi	tooltip_clean	Poista metatiedot tiedostosta
+ru	tooltip_clean	Удалить метаданные из файла
+tr	tooltip_clean	Dosyadaki meta verileri kaldır
+ar	tooltip_clean	إزالة البيانات الوصفية من الملف
+hi	tooltip_clean	फ़ाइल से मेटाडेटा हटाएँ
+bn	tooltip_clean	ফাইল থেকে মেটাডেটা মুছুন
+ja	tooltip_clean	ファイルからメタデータを削除
+ko	tooltip_clean	파일에서 메타데이터 제거
+zh	tooltip_clean	从文件中删除元数据
+zh_tw	tooltip_clean	從檔案中移除中繼資料
+en	clean_raw	Not for RAW files: their metadata is needed to develop them
+fr	clean_raw	Pas pour les fichiers RAW : leurs métadonnées servent à les développer
+de	clean_raw	Nicht für RAW-Dateien: Ihre Metadaten werden zum Entwickeln benötigt
+es	clean_raw	No para archivos RAW: sus metadatos son necesarios para revelarlos
+it	clean_raw	Non per i file RAW: i loro metadati servono per svilupparli
+pt	clean_raw	Não para arquivos RAW: seus metadados são necessários para revelá-los
+nl	clean_raw	Niet voor RAW-bestanden: hun metadata is nodig om ze te ontwikkelen
+pl	clean_raw	Nie dla plików RAW: ich metadane są potrzebne do wywołania
+cs	clean_raw	Ne pro soubory RAW: jejich metadata jsou potřebná k vyvolání
+sk	clean_raw	Nie pre súbory RAW: ich metadáta sú potrebné na vyvolanie
+sv	clean_raw	Inte för RAW-filer: deras metadata behövs för att framkalla dem
+fi	clean_raw	Ei RAW-tiedostoille: niiden metatietoja tarvitaan kehittämiseen
+ru	clean_raw	Не для файлов RAW: их метаданные нужны для проявки
+tr	clean_raw	RAW dosyaları için değil: meta verileri işlenmeleri için gereklidir
+ar	clean_raw	ليس لملفات RAW: بياناتها الوصفية لازمة لمعالجتها
+hi	clean_raw	RAW फ़ाइलों के लिए नहीं: उन्हें डेवलप करने के लिए मेटाडेटा ज़रूरी है
+bn	clean_raw	RAW ফাইলের জন্য নয়: ডেভেলপ করতে এগুলোর মেটাডেটা প্রয়োজন
+ja	clean_raw	RAW ファイルには使えません：現像にメタデータが必要です
+ko	clean_raw	RAW 파일에는 사용할 수 없음: 현상에 메타데이터가 필요합니다
+zh	clean_raw	不适用于 RAW 文件：冲洗时需要其元数据
+zh_tw	clean_raw	不適用於 RAW 檔案：沖洗時需要其中繼資料
+en	clean_title	Remove the metadata of {file}?
+fr	clean_title	Supprimer les métadonnées de {file} ?
+de	clean_title	Metadaten von {file} entfernen?
+es	clean_title	¿Eliminar los metadatos de {file}?
+it	clean_title	Rimuovere i metadati di {file}?
+pt	clean_title	Remover os metadados de {file}?
+nl	clean_title	Metadata van {file} verwijderen?
+pl	clean_title	Usunąć metadane pliku {file}?
+cs	clean_title	Odstranit metadata souboru {file}?
+sk	clean_title	Odstrániť metadáta súboru {file}?
+sv	clean_title	Ta bort metadata från {file}?
+fi	clean_title	Poistetaanko tiedoston {file} metatiedot?
+ru	clean_title	Удалить метаданные из {file}?
+tr	clean_title	{file} dosyasının meta verileri kaldırılsın mı?
+ar	clean_title	هل تريد إزالة البيانات الوصفية من {file}؟
+hi	clean_title	{file} का मेटाडेटा हटाएँ?
+bn	clean_title	{file}-এর মেটাডেটা মুছবেন?
+ja	clean_title	{file} のメタデータを削除しますか？
+ko	clean_title	{file}의 메타데이터를 제거하시겠습니까?
+zh	clean_title	删除 {file} 的元数据？
+zh_tw	clean_title	移除 {file} 的中繼資料？
+en	clean_what	Everything ExifTool can remove goes: place, dates, author, camera... The orientation and the colors are kept.
+fr	clean_what	Tout ce qu'ExifTool peut supprimer disparaît : lieu, dates, auteur, appareil... L'orientation et les couleurs sont conservées.
+de	clean_what	Alles, was ExifTool entfernen kann, wird entfernt: Ort, Datum, Autor, Kamera... Ausrichtung und Farben bleiben erhalten.
+es	clean_what	Se elimina todo lo que ExifTool puede eliminar: lugar, fechas, autor, cámara... Se conservan la orientación y los colores.
+it	clean_what	Viene rimosso tutto ciò che ExifTool può rimuovere: luogo, date, autore, fotocamera... L'orientamento e i colori sono conservati.
+pt	clean_what	Tudo o que o ExifTool pode remover é removido: local, datas, autor, câmera... A orientação e as cores são mantidas.
+nl	clean_what	Alles wat ExifTool kan verwijderen verdwijnt: plaats, datums, auteur, camera... De oriëntatie en de kleuren blijven behouden.
+pl	clean_what	Usuwane jest wszystko, co ExifTool może usunąć: miejsce, daty, autor, aparat... Orientacja i kolory zostają zachowane.
+cs	clean_what	Odstraní se vše, co ExifTool dokáže odstranit: místo, data, autor, fotoaparát... Orientace a barvy zůstanou zachovány.
+sk	clean_what	Odstráni sa všetko, čo ExifTool dokáže odstrániť: miesto, dátumy, autor, fotoaparát... Orientácia a farby zostanú zachované.
+sv	clean_what	Allt som ExifTool kan ta bort tas bort: plats, datum, upphovsman, kamera... Orienteringen och färgerna behålls.
+fi	clean_what	Kaikki, minkä ExifTool voi poistaa, poistetaan: paikka, päivämäärät, tekijä, kamera... Suunta ja värit säilyvät.
+ru	clean_what	Удаляется всё, что может удалить ExifTool: место, даты, автор, камера... Ориентация и цвета сохраняются.
+tr	clean_what	ExifTool'un kaldırabildiği her şey kaldırılır: konum, tarihler, yazar, kamera... Yön ve renkler korunur.
+ar	clean_what	يُزال كل ما يستطيع ExifTool إزالته: المكان والتواريخ والمؤلف والكاميرا... ويُحتفظ بالاتجاه والألوان.
+hi	clean_what	ExifTool जो कुछ हटा सकता है वह सब हट जाता है: स्थान, तिथियाँ, लेखक, कैमरा... ओरिएंटेशन और रंग बने रहते हैं।
+bn	clean_what	ExifTool যা মুছতে পারে তার সবই মুছে যায়: স্থান, তারিখ, লেখক, ক্যামেরা... ওরিয়েন্টেশন ও রং রাখা হয়।
+ja	clean_what	ExifTool が削除できるものはすべて削除されます：場所、日時、作者、カメラなど。向きと色は保持されます。
+ko	clean_what	ExifTool이 제거할 수 있는 모든 항목이 제거됩니다: 위치, 날짜, 작성자, 카메라 등. 방향과 색상은 유지됩니다.
+zh	clean_what	ExifTool 能删除的内容都会被删除：地点、日期、作者、相机等。方向和颜色会保留。
+zh_tw	clean_what	ExifTool 能移除的內容都會被移除：地點、日期、作者、相機等。方向和色彩會保留。
+en	clean_original	The original stays beside it, with its metadata: do not share {original}.
+fr	clean_original	L'original reste à côté, avec ses métadonnées : ne partagez pas {original}.
+de	clean_original	Das Original bleibt mit seinen Metadaten daneben erhalten: Geben Sie {original} nicht weiter.
+es	clean_original	El original queda al lado, con sus metadatos: no comparta {original}.
+it	clean_original	L'originale resta accanto, con i suoi metadati: non condividere {original}.
+pt	clean_original	O original fica ao lado, com seus metadados: não compartilhe {original}.
+nl	clean_original	Het origineel blijft ernaast staan, met zijn metadata: deel {original} niet.
+pl	clean_original	Oryginał pozostaje obok, ze swoimi metadanymi: nie udostępniaj {original}.
+cs	clean_original	Originál zůstane vedle i se svými metadaty: {original} nesdílejte.
+sk	clean_original	Originál zostane vedľa aj so svojimi metadátami: {original} nezdieľajte.
+sv	clean_original	Originalet ligger kvar bredvid, med sina metadata: dela inte {original}.
+fi	clean_original	Alkuperäinen jää viereen metatietoineen: älä jaa tiedostoa {original}.
+ru	clean_original	Оригинал остаётся рядом со всеми метаданными: не отправляйте никому {original}.
+tr	clean_original	Orijinal, meta verileriyle birlikte yanında kalır: {original} dosyasını paylaşmayın.
+ar	clean_original	يبقى الأصل بجانبه مع بياناته الوصفية: لا تشارك {original}.
+hi	clean_original	मूल फ़ाइल अपने मेटाडेटा के साथ पास में रहती है: {original} साझा न करें।
+bn	clean_original	মূল ফাইলটি মেটাডেটা সহ পাশেই থাকে: {original} শেয়ার করবেন না।
+ja	clean_original	元のファイルはメタデータ付きで同じ場所に残ります：{original} は共有しないでください。
+ko	clean_original	원본은 메타데이터와 함께 옆에 남습니다: {original} 파일은 공유하지 마세요.
+zh	clean_original	原文件连同其元数据保留在旁边：请勿分享 {original}。
+zh_tw	clean_original	原始檔案連同其中繼資料會保留在旁邊：請勿分享 {original}。
+en	cleaned	Metadata removed, tags left: {n}
+fr	cleaned	Métadonnées supprimées, tags restants : {n}
+de	cleaned	Metadaten entfernt, verbleibende Tags: {n}
+es	cleaned	Metadatos eliminados, etiquetas restantes: {n}
+it	cleaned	Metadati rimossi, tag rimasti: {n}
+pt	cleaned	Metadados removidos, tags restantes: {n}
+nl	cleaned	Metadata verwijderd, resterende tags: {n}
+pl	cleaned	Metadane usunięte, pozostałe tagi: {n}
+cs	cleaned	Metadata odstraněna, zbývající tagy: {n}
+sk	cleaned	Metadáta odstránené, zostávajúce tagy: {n}
+sv	cleaned	Metadata borttagna, taggar kvar: {n}
+fi	cleaned	Metatiedot poistettu, tageja jäljellä: {n}
+ru	cleaned	Метаданные удалены, осталось тегов: {n}
+tr	cleaned	Meta veriler kaldırıldı, kalan etiketler: {n}
+ar	cleaned	أُزيلت البيانات الوصفية، الوسوم المتبقية: {n}
+hi	cleaned	मेटाडेटा हटाया गया, शेष टैग: {n}
+bn	cleaned	মেটাডেটা মোছা হয়েছে, অবশিষ্ট ট্যাগ: {n}
+ja	cleaned	メタデータを削除しました。残りのタグ：{n}
+ko	cleaned	메타데이터 제거됨, 남은 태그: {n}
+zh	cleaned	元数据已删除，剩余标签：{n}
+zh_tw	cleaned	中繼資料已移除，剩餘標籤：{n}
+en	clean_nothing	Nothing to remove, tags left: {n}
+fr	clean_nothing	Rien à supprimer, tags restants : {n}
+de	clean_nothing	Nichts zu entfernen, verbleibende Tags: {n}
+es	clean_nothing	Nada que eliminar, etiquetas restantes: {n}
+it	clean_nothing	Niente da rimuovere, tag rimasti: {n}
+pt	clean_nothing	Nada a remover, tags restantes: {n}
+nl	clean_nothing	Niets te verwijderen, resterende tags: {n}
+pl	clean_nothing	Nie ma czego usunąć, pozostałe tagi: {n}
+cs	clean_nothing	Není co odstranit, zbývající tagy: {n}
+sk	clean_nothing	Nie je čo odstrániť, zostávajúce tagy: {n}
+sv	clean_nothing	Inget att ta bort, taggar kvar: {n}
+fi	clean_nothing	Ei poistettavaa, tageja jäljellä: {n}
+ru	clean_nothing	Удалять нечего, осталось тегов: {n}
+tr	clean_nothing	Kaldırılacak bir şey yok, kalan etiketler: {n}
+ar	clean_nothing	لا شيء لإزالته، الوسوم المتبقية: {n}
+hi	clean_nothing	हटाने के लिए कुछ नहीं, शेष टैग: {n}
+bn	clean_nothing	মোছার কিছু নেই, অবশিষ্ট ট্যাগ: {n}
+ja	clean_nothing	削除するものはありません。残りのタグ：{n}
+ko	clean_nothing	제거할 항목 없음, 남은 태그: {n}
+zh	clean_nothing	没有可删除的内容，剩余标签：{n}
+zh_tw	clean_nothing	沒有可移除的內容，剩餘標籤：{n}
